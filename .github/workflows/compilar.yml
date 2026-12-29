@@ -1,13 +1,35 @@
-name: Compilar
-on: [push, workflow_dispatch]
+
+name: Compilar lector Manhwa DSi
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
-  nds:
+  build:
     runs-on: ubuntu-latest
     container: skylyrac/blocksds:slim-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - run: sh compilar.sh
-      - uses: actions/upload-artifact@v4
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+
+      - name: Descargar SDK y plantillas
+        uses: actions/checkout@v4
+        with:
+          repository: blocksds/sdk
+          path: sdk
+
+      - name: Preparar compilación
+        run: |
+          cp sdk/templates/rom_arm9_only/Makefile Makefile
+          sed -i 's/template_arm9/lector-manhwa/g' Makefile
+
+      - name: Compilar
+        run: make
+
+      - name: Publicar archivo NDS
+        uses: actions/upload-artifact@v4
         with:
           name: lector-manhwa
           path: "*.nds"
