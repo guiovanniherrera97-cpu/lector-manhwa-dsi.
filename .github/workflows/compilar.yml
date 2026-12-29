@@ -1,0 +1,13 @@
+name: Compilar
+on: [push, workflow_dispatch]
+jobs:
+  nds:
+    runs-on: ubuntu-latest
+    container: skylyrac/blocksds:slim-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh compilar.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lector-manhwa
+          path: "*.nds"
